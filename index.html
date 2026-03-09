@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PoE Arbitrage Calculator</title>
+<style>
+body{background:#0b0b0b;color:#e8e8e8;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center;align-items:center;height:100vh}
+.card{background:#121212;border:1px solid #d4a017;border-radius:14px;padding:24px;width:360px;box-shadow:0 0 20px rgba(0,0,0,.6)}
+h2{color:#f3c84b;text-align:center;margin-bottom:18px}
+label{font-size:14px;margin-top:10px;display:block}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #333;background:#1d1d1d;color:#fff;margin-top:6px}
+.result{margin-top:18px;padding:14px;border-radius:10px;background:#d9eee7;color:#0b3d2e;text-align:center;font-weight:bold}
+.result.bad{background:#3b0d0d;color:#ff6b6b}
+button{margin-top:14px;width:100%;padding:10px;border:none;border-radius:8px;background:#f3c84b;font-weight:bold;cursor:pointer}
+.share{margin-top:10px;font-size:12px;text-align:center;color:#aaa;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>PoE xArbitrage</h2>
+<h3 style="text-align:center;">By Zyser</h3>
+
+<label>ต้นทุน (Divine)</label>
+<input id="divine" type="number" value="10" />
+
+<label>ความเสี่ยงที่รับได้ (%)</label>
+<input id="risk" type="number" value="3" />
+
+<label>Divine → Chaos</label>
+<input id="d2e" type="number" value="200" />
+
+<label>Chaos → X</label>
+<input id="e2x" type="number" step="0.5" value="1.5" />
+
+<label>Divine → X</label>
+<input id="d2x" type="number" value="200" />
+
+<button onclick="calc()">คำนวณ ไป!ไป!ไป!ไป!</button>
+
+<div id="result" class="result">เฮลโหลว Exile</div>
+<div id="share" class="share"></div>
+<button onclick="copyLink()">Copy Share Link</button>
+</div>
+
+<script>
+function getValues(){
+return{
+ div:parseFloat(document.getElementById('divine').value)||0,
+ risk:parseFloat(document.getElementById('risk').value)||0,
+ d2e:parseFloat(document.getElementById('d2e').value)||0,
+ e2x:parseFloat(document.getElementById('e2x').value)||0,
+ d2x:parseFloat(document.getElementById('d2x').value)||0
+}
+}
+
+function updateURL(v){
+const params=new URLSearchParams()
+params.set('div',v.div)
+params.set('risk',v.risk)
+params.set('d2e',v.d2e)
+params.set('e2x',v.e2x)
+params.set('d2x',v.d2x)
+
+const url=location.pathname+'?'+params.toString()
+window.history.replaceState({},'',url)
+
+document.getElementById('share').innerText=location.origin+url
+}
+
+function loadFromURL(){
+const p=new URLSearchParams(location.search)
+if(p.has('div')) document.getElementById('divine').value=p.get('div')
+if(p.has('risk')) document.getElementById('risk').value=p.get('risk')
+if(p.has('d2e')) document.getElementById('d2e').value=p.get('d2e')
+if(p.has('e2x')) document.getElementById('e2x').value=p.get('e2x')
+if(p.has('d2x')) document.getElementById('d2x').value=p.get('d2x')
+}
+
+function calc(){
+const v=getValues()
+
+const exalted=v.div*v.d2e
+const xViaEx=exalted*v.e2x
+const xDirect=v.div*v.d2x
+
+const profitX=xViaEx-xDirect
+const profitPercent=(profitX/xDirect)*100
+const profitDivine=profitX/v.d2x
+
+let text
+const resultEl=document.getElementById('result')
+
+if(profitPercent>v.risk){
+text=`✔ กำไร ${profitPercent.toFixed(2)}% | จำนวน ${profitDivine.toFixed(2)} Divine`
+resultEl.classList.remove('bad')
+}else{
+text=`✖ อย่าดีกว่าไอ้น้อง (${profitPercent.toFixed(2)}%)`
+resultEl.classList.add('bad')
+}
+
+resultEl.innerText=text
+updateURL(v)
+}
+
+function autoCalc(){
+calc()
+}
+
+loadFromURL()
+
+const inputs=document.querySelectorAll('input')
+inputs.forEach(i=>i.addEventListener('input',autoCalc))
+
+calc()
+
+function copyLink(){
+ const text=document.getElementById('share').innerText
+ if(!text) return
+ navigator.clipboard.writeText(text)
+ const resultEl=document.getElementById('result')
+ const old=resultEl.innerText
+ resultEl.innerText="🔗 Link copied!"
+ setTimeout(()=>{resultEl.innerText=old},1500)
+}
+</script>
+</body>
+</html>
